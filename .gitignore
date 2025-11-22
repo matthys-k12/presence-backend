@@ -1,0 +1,6 @@
+frontend/
+client/
+dist/
+build/
+node_modules/
+.vscode/
