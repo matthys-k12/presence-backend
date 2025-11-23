@@ -4,3 +4,7 @@ dist/
 build/
 node_modules/
 .vscode/
+.env
+
+# Local Netlify folder
+.netlify

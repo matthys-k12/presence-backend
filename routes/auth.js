@@ -66,6 +66,9 @@ router.post("/login", async (req, res) => {
             return res.status(400).json({ message: "Mot de passe incorrect" });
         }
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ message: "JWT_SECRET not set in environment variables" });
+        }
         const token = jwt.sign(
             { id: user._id },
             process.env.JWT_SECRET,
@@ -75,8 +78,13 @@ router.post("/login", async (req, res) => {
         res.json({ message: "Connexion réussie", token, user });
 
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Erreur serveur" });
+        console.error(error.stack);
+        // In development mode, send detailed error
+        if (process.env.NODE_ENV === 'development') {
+            res.status(500).json({ message: error.message, stack: error.stack });
+        } else {
+            res.status(500).json({ message: "Erreur serveur" });
+        }
     }
 });
 
