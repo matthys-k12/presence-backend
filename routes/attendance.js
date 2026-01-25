@@ -86,19 +86,31 @@ router.post("/scan", verifyToken, async (req, res) => {
 });
 
 
-router.get("/", async (req, res) => {
+router.get("/", verifyToken, async (req, res) => {
     try {
-        const attendances = await Attendance.find()
+        let query = {};
+
+        // Si on demande les présences de l'utilisateur connecté
+        if (req.query.userId === 'me') {
+            query.userId = req.user.id;
+        }
+
+        const attendances = await Attendance.find(query)
             .populate("userId", "nom prenom email") // affichage des données utilisateur présent
             .populate("meetingId", "titre date") // les informations de la réunion
             .sort({ presenceAt: -1 }); // tri date par ordre décroissant (par plus récent)
 
         if (attendances.length === 0) {
-            return res.status(401).json({ message: "Aucune présence enregistrée" });
+            // On renvoie un tableau vide plutôt qu'une 401 pour ne pas bloquer l'UI
+            return res.json({
+                message: "Aucune présence enregistrée",
+                total: 0,
+                attendances: []
+            });
         }
 
         res.json({
-            message: "Liste de toutes les présences",
+            message: "Liste des présences",
             total: attendances.length,
             attendances
         });
